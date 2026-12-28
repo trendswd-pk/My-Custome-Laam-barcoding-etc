@@ -1,2 +1,26 @@
 # My-Custome-Laam-barcoding-etc
-My Custome Laam barcoding etc for Personal Use Only
+
+Personal-use barcode label tools. Both tools run in a web browser and process selected files locally.
+
+## Custom barcode labels
+
+Open [custom-barcodes-upload-print.html](./Custome%20Barcode%20HTML/custom-barcodes-upload-print.html), upload a CSV with `SKU` and `Barcode` columns, review the labels, and print.
+
+Keep barcode values as text in the spreadsheet before exporting to CSV so leading zeroes are preserved.
+
+## A4 PDF barcode stickers
+
+Open [a4-barcode-sku-generator.html](./A4%20PDF%20File%20Genrator/a4-barcode-sku-generator.html):
+
+1. Select the local `barcodes Stickers` folder containing one-page barcode sticker PDFs.
+2. Upload an Excel workbook whose first sheet has `Barcode` and `SKU` columns.
+3. Check the detected columns, then choose **Match and build A4 sheets**.
+4. Review the 3-column by 4-row A4 preview. Choose **Print / Save as PDF**, then select **Save as PDF** in the print dialog.
+
+The barcode text in each PDF is matched to the Excel `Barcode` column; the corresponding `SKU` is added at the bottom of that sticker. Unmatched PDFs prevent printing. Keep barcode values as text to preserve leading zeroes.
+
+The PDF.js and SheetJS browser libraries are included in [vendor](./A4%20PDF%20File%20Genrator/vendor), so the generator does not require an internet connection.
+
+## Local input data
+
+Barcode PDFs are personal input data and are intentionally not included in this repository. Put them in the A4 generator's `barcodes Stickers` folder on your own computer; PDFs in that folder are ignored by Git.

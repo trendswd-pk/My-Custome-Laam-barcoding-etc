@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>A4 Barcode Sticker Generator</title>
+    <style>
+        :root {
+            --page-width: 202mm;
+            --page-height: 289mm;
+            --label-width: 65.333mm;
+            --label-height: 70mm;
+            --page-gap: 3mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #eef1f5;
+            color: #172033;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .controls {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            padding: 18px 22px;
+            background: #fff;
+            border-bottom: 1px solid #d5dbe5;
+            box-shadow: 0 2px 8px #17203312;
+        }
+
+        .controls-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            font-size: 22px;
+        }
+
+        .intro,
+        .instructions,
+        .status {
+            margin: 6px 0 12px;
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px 18px;
+            align-items: end;
+        }
+
+        .upload-grid label,
+        .mapping label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input[type="file"],
+        select,
+        button {
+            min-height: 38px;
+            padding: 7px 10px;
+            border: 1px solid #aeb8c7;
+            border-radius: 5px;
+            background: white;
+            color: #172033;
+            font: inherit;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            font-size: 13px;
+        }
+
+        select {
+            min-width: 160px;
+        }
+
+        .mapping {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 18px;
+            align-items: end;
+            margin-top: 14px;
+        }
+
+        .mapping[hidden] {
+            display: none;
+        }
+
+        button {
+            padding-right: 18px;
+            padding-left: 18px;
+            border-color: #1457a6;
+            background: #1457a6;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: .5;
+        }
+
+        .instructions {
+            margin-bottom: 0;
+        }
+
+        .status {
+            min-height: 21px;
+            margin: 12px 0 0;
+            font-weight: 600;
+        }
+
+        .status[data-state="error"] {
+            color: #b42318;
+        }
+
+        .status[data-state="success"] {
+            color: #16703b;
+        }
+
+        .status[data-state="working"] {
+            color: #175ea8;
+        }
+
+        .print-area {
+            width: fit-content;
+            margin: 24px auto;
+            padding: 0 12px;
+        }
+
+        .empty-state {
+            width: min(680px, calc(100vw - 32px));
+            margin: 20px auto;
+            padding: 26px;
+            border: 1px dashed #9aa5b5;
+            border-radius: 8px;
+            background: #fff;
+            color: #536071;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .sheet {
+            display: grid;
+            grid-template-columns: repeat(3, var(--label-width));
+            grid-template-rows: repeat(4, var(--label-height));
+            gap: var(--page-gap);
+            width: var(--page-width);
+            height: var(--page-height);
+            margin: 0 auto 20px;
+            padding: 0;
+            background: #fff;
+            box-shadow: 0 3px 14px #17203324;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .sheet:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .label {
+            position: relative;
+            width: var(--label-width);
+            height: var(--label-height);
+            overflow: hidden;
+            border: .35mm solid #333;
+            background: #fff;
+        }
+
+        .source-pdf {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .custom-sku {
+            position: absolute;
+            right: 1mm;
+            bottom: 1mm;
+            left: 1mm;
+            display: flex;
+            height: 6mm;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #fff;
+            color: #111;
+            font-size: 10pt;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 4mm;
+        }
+
+        @media (max-width: 760px) {
+            .controls {
+                position: static;
+            }
+
+            .print-area {
+                margin-left: 0;
+                margin-right: 0;
+                overflow-x: auto;
+            }
+        }
+
+        @media print {
+            html,
+            body {
+                width: auto;
+                margin: 0;
+                padding: 0;
+                background: #fff;
+            }
+
+            .controls,
+            .empty-state {
+                display: none !important;
+            }
+
+            .print-area {
+                width: auto;
+                margin: 0;
+                padding: 0;
+                overflow: visible;
+            }
+
+            .sheet {
+                margin: 0;
+                box-shadow: none;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .label {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="controls">
+        <div class="controls-inner">
+            <h1>A4 Barcode Sticker Generator</h1>
+            <p class="intro">Apne barcode sticker PDFs wala folder aur barcode-to-SKU Excel upload karein. Har PDF ka
+                barcode Excel se match hoga aur matched SKU label ke bottom par lagega.</p>
+
+            <div class="upload-grid">
+                <label>Select the “barcodes Stickers” folder
+                    <input id="pdfFolder" type="file" accept=".pdf,application/pdf" webkitdirectory directory
+                        multiple>
+                </label>
+                <label>Upload SKU / Barcode Excel
+                    <input id="excelFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
+                </label>
+            </div>
+
+            <div class="mapping" id="mapping" hidden>
+                <label>Excel Barcode column
+                    <select id="barcodeColumn"></select>
+                </label>
+                <label>Excel SKU column
+                    <select id="skuColumn"></select>
+                </label>
+                <button type="button" id="generateButton">Match and build A4 sheets</button>
+                <button type="button" id="printButton" disabled>Print / Save as PDF</button>
+            </div>
+
+            <p class="instructions">Excel ki pehli sheet mein column headings <strong>Barcode</strong> aur
+                <strong>SKU</strong> rakhein. Folder chooser mein <strong>A4 PDF File Genrator/barcodes
+                    Stickers</strong> select karein. Layout A4 portrait, 3 columns × 4 labels (12 per page) hai.
+                Print karte waqt Scale 100% aur browser headers/footers off rakhein; PDF banane ke liye printer mein
+                “Save as PDF” choose karein. Files sirf isi browser mein process hoti hain.</p>
+            <p class="status" id="status" role="status" aria-live="polite">PDF folder aur Excel file upload karein.</p>
+        </div>
+    </header>
+
+    <main class="print-area" id="printArea">
+        <div class="empty-state" id="emptyState">PDF folder aur Excel upload karne ke baad
+            <strong>Match and build A4 sheets</strong> dabayein. Har barcode PDF ke andar likha barcode number SKU
+            Excel ke Barcode column se match kiya jayega.</div>
+    </main>
+
+    <script src="vendor/pdf.min.js"></script>
+    <script src="vendor/xlsx.full.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.js', document.baseURI).href;
+
+        const state = {
+            pdfFiles: [],
+            excelHeaders: [],
+            excelRows: [],
+            workbookName: '',
+            readyToPrint: false
+        };
+        const pdfFolder = document.getElementById('pdfFolder');
+        const excelFile = document.getElementById('excelFile');
+        const barcodeColumn = document.getElementById('barcodeColumn');
+        const skuColumn = document.getElementById('skuColumn');
+        const mapping = document.getElementById('mapping');
+        const status = document.getElementById('status');
+        const printArea = document.getElementById('printArea');
+        const emptyState = document.getElementById('emptyState');
+        const generateButton = document.getElementById('generateButton');
+        const printButton = document.getElementById('printButton');
+        const labelWidthMm = 65.333;
+        const labelHeightMm = 70;
+        const renderDpi = 300;
+        const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
+        function setStatus(message, stateName = '') {
+            status.textContent = message;
+            status.dataset.state = stateName;
+        }
+
+        function clearPreview() {
+            state.readyToPrint = false;
+            printButton.disabled = true;
+            printArea.replaceChildren(emptyState);
+        }
+
+        function normalizeHeader(value) {
+            return String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function normalizeBarcode(value) {
+            return String(value ?? '').trim().replace(/[\s-]/g, '').toUpperCase();
+        }
+
+        function findHeaderIndex(headers, candidates) {
+            return headers.findIndex(header => candidates.includes(normalizeHeader(header)));
+        }
+
+        function fillColumnSelect(select, headers, preferredIndex) {
+            select.replaceChildren();
+            headers.forEach((header, index) => {
+                const option = document.createElement('option');
+                option.value = String(index);
+                option.textContent = `${header || '(blank heading)'} — column ${index + 1}`;
+                select.appendChild(option);
+            });
+            if (preferredIndex >= 0) select.value = String(preferredIndex);
+        }
+
+        async function readExcel(file) {
+            const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array', cellText: true });
+            const firstSheetName = workbook.SheetNames[0];
+            if (!firstSheetName) throw new Error('Excel file mein koi worksheet nahi mili.');
+
+            const worksheet = workbook.Sheets[firstSheetName];
+            const table = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false, defval: '' });
+            if (table.length < 2) throw new Error('Excel ki pehli sheet mein heading ke baad data rows bhi honi chahiye.');
+
+            state.excelHeaders = table[0].map(value => String(value ?? '').trim());
+            state.excelRows = table.slice(1);
+            state.workbookName = file.name;
+
+            if (state.excelHeaders.length < 2) {
+                throw new Error('Excel mein Barcode aur SKU ke liye alag columns chahiye.');
+            }
+
+            fillColumnSelect(
+                barcodeColumn,
+                state.excelHeaders,
+                findHeaderIndex(state.excelHeaders, ['barcode', 'barcodenumber', 'upc', 'ean'])
+            );
+            fillColumnSelect(
+                skuColumn,
+                state.excelHeaders,
+                findHeaderIndex(state.excelHeaders, ['sku', 'customsku', 'productsku', 'variantsku'])
+            );
+            mapping.hidden = false;
+        }
+
+        function createBarcodeMap() {
+            const barcodeIndex = Number(barcodeColumn.value);
+            const skuIndex = Number(skuColumn.value);
+            if (!Number.isInteger(barcodeIndex) || !Number.isInteger(skuIndex) || barcodeIndex === skuIndex) {
+                throw new Error('Excel mein Barcode aur SKU ke liye alag columns select karein.');
+            }
+
+            const barcodeToSku = new Map();
+            state.excelRows.forEach((row, index) => {
+                const barcode = normalizeBarcode(row[barcodeIndex]);
+                const sku = String(row[skuIndex] ?? '').trim();
+                if (!barcode && !sku) return;
+                if (!barcode || !sku) {
+                    throw new Error(`Excel row ${index + 2}: Barcode aur SKU dono values required hain.`);
+                }
+                const existingSku = barcodeToSku.get(barcode);
+                if (existingSku && existingSku !== sku) {
+                    throw new Error(`Excel mein barcode ${barcode} ke liye do different SKUs mile.`);
+                }
+                barcodeToSku.set(barcode, sku);
+            });
+            if (barcodeToSku.size === 0) throw new Error('Excel se Barcode/SKU mapping nahi mili.');
+            return barcodeToSku;
+        }
+
+        function findPdfBarcode(text, barcodeToSku) {
+            const compactText = text.replace(/\s+/g, '');
+            const matches = new Set();
+            for (const barcode of barcodeToSku.keys()) {
+                if (compactText.includes(barcode)) matches.add(barcode);
+            }
+            if (matches.size === 1) return [...matches][0];
+            if (matches.size > 1) return null;
+
+            const numericCandidates = text.match(/\d{8,14}/g) || [];
+            const matchingCandidates = [...new Set(numericCandidates.map(normalizeBarcode))]
+                .filter(barcode => barcodeToSku.has(barcode));
+            return matchingCandidates.length === 1 ? matchingCandidates[0] : null;
+        }
+
+        async function renderPdfFile(file, barcodeToSku) {
+            const data = new Uint8Array(await file.arrayBuffer());
+            const loadingTask = pdfjsLib.getDocument({
+                data,
+                useSystemFonts: true,
+                isEvalSupported: false
+            });
+            const pdf = await loadingTask.promise;
+
+            try {
+                if (pdf.numPages !== 1) {
+                    throw new Error(`${file.name}: PDF mein ${pdf.numPages} pages hain; har sticker PDF ek page ka hona chahiye.`);
+                }
+                const page = await pdf.getPage(1);
+                const textContent = await page.getTextContent();
+                const text = textContent.items
+                    .filter(item => typeof item.str === 'string')
+                    .map(item => item.str)
+                    .join(' ');
+                const barcode = findPdfBarcode(text, barcodeToSku);
+                if (!barcode) {
+                    throw new Error(`${file.name}: PDF ka barcode Excel ke Barcode column se match nahi hua.`);
+                }
+
+                const widthPx = Math.round(labelWidthMm / 25.4 * renderDpi);
+                const heightPx = Math.round(labelHeightMm / 25.4 * renderDpi);
+                const baseViewport = page.getViewport({ scale: 1 });
+                const scale = Math.min(widthPx / baseViewport.width, heightPx / baseViewport.height);
+                const viewport = page.getViewport({ scale });
+                const canvas = document.createElement('canvas');
+                canvas.className = 'source-pdf';
+                canvas.width = widthPx;
+                canvas.height = heightPx;
+                const context = canvas.getContext('2d', { alpha: false });
+                context.fillStyle = '#fff';
+                context.fillRect(0, 0, widthPx, heightPx);
+                await page.render({
+                    canvasContext: context,
+                    viewport,
+                    transform: [
+                        1, 0, 0, 1,
+                        (widthPx - viewport.width) / 2,
+                        (heightPx - viewport.height) / 2
+                    ],
+                    background: 'rgb(255,255,255)'
+                }).promise;
+                page.cleanup();
+                return { canvas, sku: barcodeToSku.get(barcode), barcode, filename: file.name };
+            } finally {
+                await pdf.destroy();
+            }
+        }
+
+        function createLabel(item) {
+            const label = document.createElement('article');
+            label.className = 'label';
+            label.setAttribute('aria-label', `${item.filename}, barcode ${item.barcode}, SKU ${item.sku}`);
+            label.appendChild(item.canvas);
+            const sku = document.createElement('div');
+            sku.className = 'custom-sku';
+            sku.textContent = item.sku;
+            label.appendChild(sku);
+            return label;
+        }
+
+        function renderSheets(items) {
+            printArea.replaceChildren();
+            for (let start = 0; start < items.length; start += 12) {
+                const sheet = document.createElement('section');
+                sheet.className = 'sheet';
+                sheet.setAttribute('aria-label', `A4 sheet ${Math.floor(start / 12) + 1}`);
+                items.slice(start, start + 12).forEach(item => sheet.appendChild(createLabel(item)));
+                printArea.appendChild(sheet);
+            }
+        }
+
+        async function buildSheets() {
+            clearPreview();
+            generateButton.disabled = true;
+            try {
+                if (!state.pdfFiles.length) throw new Error('Pehle barcodes Stickers folder select karein.');
+                if (!state.excelRows.length) throw new Error('Pehle SKU/Barcode Excel file upload karein.');
+                const barcodeToSku = createBarcodeMap();
+                const items = [];
+                const errors = [];
+
+                for (let index = 0; index < state.pdfFiles.length; index += 1) {
+                    const file = state.pdfFiles[index];
+                    setStatus(`PDF ${index + 1}/${state.pdfFiles.length} process ho rahi hai: ${file.name}`, 'working');
+                    try {
+                        items.push(await renderPdfFile(file, barcodeToSku));
+                    } catch (error) {
+                        errors.push(error.message);
+                    }
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                }
+
+                if (errors.length) {
+                    const shownErrors = errors.slice(0, 8).join(' | ');
+                    const remaining = errors.length > 8 ? ` | aur ${errors.length - 8} errors` : '';
+                    throw new Error(`${errors.length} PDF(s) match/process nahi hui: ${shownErrors}${remaining}`);
+                }
+                if (!items.length) throw new Error('Koi matched sticker nahi bana.');
+
+                renderSheets(items);
+                state.readyToPrint = true;
+                printButton.disabled = false;
+                const pageCount = Math.ceil(items.length / 12);
+                setStatus(`${items.length} barcode/SKU labels matched; ${pageCount} A4 page(s) tayyar hain.`, 'success');
+            } catch (error) {
+                clearPreview();
+                setStatus(error.message, 'error');
+            } finally {
+                generateButton.disabled = false;
+            }
+        }
+
+        pdfFolder.addEventListener('change', () => {
+            state.pdfFiles = Array.from(pdfFolder.files)
+                .filter(file => file.name.toLowerCase().endsWith('.pdf'))
+                .sort((a, b) => collator.compare(a.name, b.name));
+            clearPreview();
+            if (!state.pdfFiles.length) {
+                setStatus('Selected folder mein koi PDF file nahi mili.', 'error');
+                return;
+            }
+            setStatus(`${state.pdfFiles.length} PDF sticker files folder se load hui hain.`, '');
+        });
+
+        excelFile.addEventListener('change', async () => {
+            const file = excelFile.files[0];
+            clearPreview();
+            if (!file) return;
+            try {
+                await readExcel(file);
+                setStatus(`${file.name} load hui. Barcode aur SKU columns verify karke sheets banayein.`, '');
+            } catch (error) {
+                state.excelHeaders = [];
+                state.excelRows = [];
+                mapping.hidden = true;
+                setStatus(error.message, 'error');
+            }
+        });
+
+        generateButton.addEventListener('click', buildSheets);
+        printButton.addEventListener('click', () => {
+            if (state.readyToPrint) window.print();
+        });
+    </script>
+</body>
+
+</html>
