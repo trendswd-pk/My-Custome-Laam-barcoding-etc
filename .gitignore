@@ -1,0 +1,8 @@
+# Keep this workspace repository limited to the barcode tools and their documentation.
+*
+!.gitignore
+!README.md
+!Custome Barcode HTML/
+!Custome Barcode HTML/**
+!A4 PDF File Genrator/
+!A4 PDF File Genrator/**
