@@ -124,6 +124,30 @@
             border-top: 1px solid #e6eaf0;
         }
 
+        .product-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 0;
+            border-bottom: 1px solid #e6eaf0;
+        }
+
+        .product-nav a {
+            padding: 8px 11px;
+            border: 1px solid #d5dbe5;
+            border-radius: 6px;
+            color: #234264;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .product-nav a[aria-current="page"] {
+            border-color: #1457a6;
+            background: #edf5ff;
+            color: #1457a6;
+        }
+
         .intro,
         .instructions,
         .status {
@@ -417,6 +441,11 @@
                     </span>
                 </summary>
                 <div class="menu-panel">
+                    <nav class="product-nav" aria-label="Barcode tools">
+                        <a href="../index.html">All tools</a>
+                        <a href="./a4-barcode-sku-generator.html" aria-current="page">A4 Barcode Sticker Generator</a>
+                        <a href="../Custome%20Barcode%20HTML/custom-barcodes-upload-print.html">Custom Barcode Labels</a>
+                    </nav>
                     <p class="intro">Apne barcode sticker PDFs wala folder aur barcode-to-SKU Excel upload karein. Har PDF ka
                         barcode Excel se match hoga aur matched SKU label ke bottom par lagega.</p>
 

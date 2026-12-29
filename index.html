@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Browser-based tools for generating custom barcode labels and A4 barcode sticker sheets.">
+    <title>Barcode Tools</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #172033;
+            background: #f3f6fa;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+        }
+
+        .site-header {
+            padding: 0 24px;
+            background: #fff;
+            border-bottom: 1px solid #d5dbe5;
+        }
+
+        .site-header-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .site-menu {
+            padding: 12px 0;
+        }
+
+        .site-menu summary {
+            display: flex;
+            min-height: 42px;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            list-style: none;
+        }
+
+        .site-menu summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .site-menu summary::after {
+            content: "+";
+            color: #1457a6;
+            font-size: 20px;
+        }
+
+        .site-menu[open] summary::after {
+            content: "-";
+        }
+
+        .product-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 0 4px;
+            border-top: 1px solid #e6eaf0;
+        }
+
+        .product-nav a {
+            padding: 8px 11px;
+            border: 1px solid #d5dbe5;
+            border-radius: 6px;
+            color: #234264;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        main {
+            width: min(1120px, calc(100% - 32px));
+            margin: 48px auto;
+        }
+
+        .hero {
+            max-width: 720px;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: #1457a6;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(30px, 5vw, 46px);
+            line-height: 1.1;
+        }
+
+        .hero p:last-child {
+            margin: 14px 0 0;
+            color: #536071;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .tools {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+            gap: 18px;
+        }
+
+        .tool-card {
+            display: flex;
+            min-height: 210px;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 24px;
+            border: 1px solid #dce3ec;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 4px 14px #1720330b;
+        }
+
+        .tool-card h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .tool-card p {
+            margin: 12px 0 22px;
+            color: #536071;
+            line-height: 1.55;
+        }
+
+        .tool-card a {
+            margin-top: auto;
+            padding: 10px 14px;
+            border-radius: 6px;
+            background: #1457a6;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .privacy-note {
+            margin: 24px 0 0;
+            color: #536071;
+            font-size: 13px;
+        }
+
+        @media (max-width: 560px) {
+            .site-header {
+                padding: 0 16px;
+            }
+
+            main {
+                margin-top: 32px;
+            }
+
+            .tool-card {
+                min-height: 190px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <details class="site-menu">
+                <summary>Barcode Tools</summary>
+                <nav class="product-nav" aria-label="Barcode tools">
+                    <a href="./A4%20PDF%20File%20Genrator/a4-barcode-sku-generator.html">A4 Barcode Sticker Generator</a>
+                    <a href="./Custome%20Barcode%20HTML/custom-barcodes-upload-print.html">Custom Barcode Labels</a>
+                </nav>
+            </details>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <p class="eyebrow">Barcode label workspace</p>
+            <h1>Choose a barcode tool</h1>
+            <p>Prepare custom product labels from CSV or match existing barcode sticker PDFs to SKU data and arrange them on A4 sheets.</p>
+        </section>
+
+        <section class="tools" aria-label="Available barcode tools">
+            <article class="tool-card">
+                <h2>A4 Barcode Sticker Generator</h2>
+                <p>Match sticker PDFs with an Excel barcode-to-SKU list, preview A4 sheets, and print or save them as PDF.</p>
+                <a href="./A4%20PDF%20File%20Genrator/a4-barcode-sku-generator.html">Open A4 generator</a>
+            </article>
+            <article class="tool-card">
+                <h2>Custom Barcode Labels</h2>
+                <p>Upload a CSV with SKU and barcode columns, customize label dimensions and spacing, then print your labels.</p>
+                <a href="./Custome%20Barcode%20HTML/custom-barcodes-upload-print.html">Open custom labels</a>
+            </article>
+        </section>
+
+        <p class="privacy-note">Files are processed in your browser and are not uploaded to a server.</p>
+    </main>
+</body>
+
+</html>

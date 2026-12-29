@@ -27,6 +27,70 @@
             font-family: Arial, Helvetica, sans-serif;
         }
 
+        .site-header {
+            padding: 0 16px;
+            background: #fff;
+            border-bottom: 1px solid #d1d5db;
+        }
+
+        .site-header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .site-menu {
+            padding: 12px 0;
+        }
+
+        .site-menu summary {
+            display: flex;
+            min-height: 36px;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            color: #111827;
+            font-size: 16px;
+            font-weight: 700;
+            list-style: none;
+        }
+
+        .site-menu summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .site-menu summary::after {
+            content: "+";
+            color: #075985;
+            font-size: 20px;
+        }
+
+        .site-menu[open] summary::after {
+            content: "-";
+        }
+
+        .product-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 0 4px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .product-nav a {
+            padding: 8px 11px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            color: #075985;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .product-nav a[aria-current="page"] {
+            border-color: #075985;
+            background: #eff6ff;
+        }
+
         .settings {
             position: sticky;
             top: 0;
@@ -188,6 +252,7 @@
             }
 
             .settings,
+            .site-header,
             .empty-state {
                 display: none;
             }
@@ -225,6 +290,18 @@
 </head>
 
 <body>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <details class="site-menu">
+                <summary>Barcode Tools</summary>
+                <nav class="product-nav" aria-label="Barcode tools">
+                    <a href="../index.html">All tools</a>
+                    <a href="../A4%20PDF%20File%20Genrator/a4-barcode-sku-generator.html">A4 Barcode Sticker Generator</a>
+                    <a href="./custom-barcodes-upload-print.html" aria-current="page">Custom Barcode Labels</a>
+                </nav>
+            </details>
+        </div>
+    </header>
     <form class="settings" id="settings">
         <h1>SKU and Barcode Labels</h1>
         <label>Upload CSV file (columns: SKU, Barcode)
