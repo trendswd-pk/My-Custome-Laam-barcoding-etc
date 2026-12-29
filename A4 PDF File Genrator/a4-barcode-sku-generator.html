@@ -29,7 +29,7 @@
             position: sticky;
             top: 0;
             z-index: 5;
-            padding: 18px 22px;
+            padding: 0 22px;
             background: #fff;
             border-bottom: 1px solid #d5dbe5;
             box-shadow: 0 2px 8px #17203312;
@@ -40,9 +40,88 @@
             margin: 0 auto;
         }
 
-        h1 {
-            margin: 0 0 6px;
-            font-size: 22px;
+        .generator-menu {
+            border-radius: 0 0 10px 10px;
+        }
+
+        .menu-trigger {
+            display: flex;
+            min-height: 76px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .menu-trigger::-webkit-details-marker {
+            display: none;
+        }
+
+        .menu-brand {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            gap: 13px;
+            margin: 0;
+        }
+
+        .brand-copy {
+            display: block;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            place-items: center;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #1457a6, #2784d8);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .04em;
+        }
+
+        .app-title {
+            display: block;
+            margin: 0;
+            color: #172033;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .menu-toggle {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            border: 1px solid #d5dbe5;
+            border-radius: 7px;
+            color: #234264;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .menu-chevron {
+            width: 9px;
+            height: 9px;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: rotate(45deg) translateY(-2px);
+            transition: transform .18s ease;
+        }
+
+        .generator-menu[open] .menu-chevron {
+            transform: rotate(225deg) translateY(-1px);
+        }
+
+        .menu-panel {
+            padding: 0 0 16px;
+            border-top: 1px solid #e6eaf0;
         }
 
         .intro,
@@ -138,6 +217,59 @@
 
         .status[data-state="working"] {
             color: #175ea8;
+        }
+
+        .menu-status {
+            display: block;
+            max-width: 760px;
+            min-height: 0;
+            margin: 0;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .menu-trigger:focus-visible {
+            outline: 2px solid #2784d8;
+            outline-offset: -2px;
+        }
+
+        @media (max-width: 560px) {
+            .controls {
+                padding: 0 14px;
+            }
+
+            .menu-trigger {
+                min-height: 70px;
+                gap: 10px;
+            }
+
+            .menu-brand {
+                gap: 9px;
+            }
+
+            .brand-icon {
+                width: 36px;
+                height: 36px;
+                flex-basis: 36px;
+            }
+
+            .app-title {
+                font-size: 16px;
+            }
+
+            .menu-status {
+                font-size: 12px;
+            }
+
+            .menu-toggle {
+                gap: 0;
+                padding: 9px;
+            }
+
+            .menu-toggle-label {
+                display: none;
+            }
         }
 
         .print-area {
@@ -270,44 +402,60 @@
 <body>
     <header class="controls">
         <div class="controls-inner">
-            <h1>A4 Barcode Sticker Generator</h1>
-            <p class="intro">Apne barcode sticker PDFs wala folder aur barcode-to-SKU Excel upload karein. Har PDF ka
-                barcode Excel se match hoga aur matched SKU label ke bottom par lagega.</p>
+            <details class="generator-menu">
+                <summary class="menu-trigger">
+                    <span class="menu-brand">
+                        <span class="brand-icon" aria-hidden="true">A4</span>
+                        <span class="brand-copy">
+                            <span class="app-title" role="heading" aria-level="1">A4 Barcode Sticker Generator</span>
+                            <span class="status menu-status" id="status" role="status" aria-live="polite">PDF folder aur Excel file upload karein.</span>
+                        </span>
+                    </span>
+                    <span class="menu-toggle">
+                        <span class="menu-toggle-label">Generator menu</span>
+                        <span class="menu-chevron" aria-hidden="true"></span>
+                    </span>
+                </summary>
+                <div class="menu-panel">
+                    <p class="intro">Apne barcode sticker PDFs wala folder aur barcode-to-SKU Excel upload karein. Har PDF ka
+                        barcode Excel se match hoga aur matched SKU label ke bottom par lagega.</p>
 
-            <div class="upload-grid">
-                <label>Select the “barcodes Stickers” folder
-                    <input id="pdfFolder" type="file" accept=".pdf,application/pdf" webkitdirectory directory
-                        multiple>
-                </label>
-                <label>Upload SKU / Barcode Excel
-                    <input id="excelFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
-                </label>
-            </div>
+                    <div class="upload-grid">
+                        <label>Select the “barcodes Stickers” folder
+                            <input id="pdfFolder" type="file" accept=".pdf,application/pdf" webkitdirectory directory
+                                multiple>
+                        </label>
+                        <label>Upload SKU / Barcode Excel
+                            <input id="excelFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
+                        </label>
+                    </div>
 
-            <div class="mapping" id="mapping" hidden>
-                <label>Excel Barcode column
-                    <select id="barcodeColumn"></select>
-                </label>
-                <label>Excel SKU column
-                    <select id="skuColumn"></select>
-                </label>
-                <button type="button" id="generateButton">Match and build A4 sheets</button>
-                <button type="button" id="printButton" disabled>Print / Save as PDF</button>
-            </div>
+                    <div class="mapping" id="mapping" hidden>
+                        <label>Excel Barcode column
+                            <select id="barcodeColumn"></select>
+                        </label>
+                        <label>Excel SKU column
+                            <select id="skuColumn"></select>
+                        </label>
+                        <button type="button" id="generateButton">Match and build A4 sheets</button>
+                        <button type="button" id="printButton" disabled>Print / Save as PDF</button>
+                    </div>
 
-            <p class="instructions">Excel ki pehli sheet mein column headings <strong>Barcode</strong> aur
-                <strong>SKU</strong> rakhein. Folder chooser mein <strong>A4 PDF File Genrator/barcodes
-                    Stickers</strong> select karein. Layout A4 portrait, 3 columns × 4 labels (12 per page) hai.
-                Print karte waqt Scale 100% aur browser headers/footers off rakhein; PDF banane ke liye printer mein
-                “Save as PDF” choose karein. Files sirf isi browser mein process hoti hain.</p>
-            <p class="status" id="status" role="status" aria-live="polite">PDF folder aur Excel file upload karein.</p>
+                    <p class="instructions">Excel ki pehli sheet mein column headings <strong>Barcode</strong> aur
+                        <strong>SKU</strong> rakhein. Folder chooser mein <strong>A4 PDF File Genrator/barcodes
+                        Stickers</strong> select karein. Sirf Excel se matching barcode PDFs A4 sheet mein aayengi;
+                        baqi PDFs auto-skip hongi. Layout A4 portrait, 3 columns × 4 labels (12 per page) hai.
+                        Print karte waqt Scale 100% aur browser headers/footers off rakhein; PDF banane ke liye printer
+                        mein “Save as PDF” choose karein. Files sirf isi browser mein process hoti hain.</p>
+                </div>
+            </details>
         </div>
     </header>
 
     <main class="print-area" id="printArea">
         <div class="empty-state" id="emptyState">PDF folder aur Excel upload karne ke baad
-            <strong>Match and build A4 sheets</strong> dabayein. Har barcode PDF ke andar likha barcode number SKU
-            Excel ke Barcode column se match kiya jayega.</div>
+            <strong>Match and build A4 sheets</strong> dabayein. PDF ke andar ka barcode Excel ke Barcode column se
+            match hoga; sirf matching stickers sheet mein aayenge.</div>
     </main>
 
     <script src="vendor/pdf.min.js"></script>
@@ -461,9 +609,7 @@
                     .map(item => item.str)
                     .join(' ');
                 const barcode = findPdfBarcode(text, barcodeToSku);
-                if (!barcode) {
-                    throw new Error(`${file.name}: PDF ka barcode Excel ke Barcode column se match nahi hua.`);
-                }
+                if (!barcode) return null;
 
                 const widthPx = Math.round(labelWidthMm / 25.4 * renderDpi);
                 const heightPx = Math.round(labelHeightMm / 25.4 * renderDpi);
@@ -531,7 +677,8 @@
                     const file = state.pdfFiles[index];
                     setStatus(`PDF ${index + 1}/${state.pdfFiles.length} process ho rahi hai: ${file.name}`, 'working');
                     try {
-                        items.push(await renderPdfFile(file, barcodeToSku));
+                        const item = await renderPdfFile(file, barcodeToSku);
+                        if (item) items.push(item);
                     } catch (error) {
                         errors.push(error.message);
                     }
@@ -543,13 +690,16 @@
                     const remaining = errors.length > 8 ? ` | aur ${errors.length - 8} errors` : '';
                     throw new Error(`${errors.length} PDF(s) match/process nahi hui: ${shownErrors}${remaining}`);
                 }
-                if (!items.length) throw new Error('Koi matched sticker nahi bana.');
+                const skippedCount = state.pdfFiles.length - items.length;
+                if (!items.length) {
+                    throw new Error(`Koi matching sticker nahi mila; ${skippedCount} unmatched PDF(s) auto-skip hui. Excel barcodes aur PDF barcodes check karein.`);
+                }
 
                 renderSheets(items);
                 state.readyToPrint = true;
                 printButton.disabled = false;
                 const pageCount = Math.ceil(items.length / 12);
-                setStatus(`${items.length} barcode/SKU labels matched; ${pageCount} A4 page(s) tayyar hain.`, 'success');
+                setStatus(`${items.length} barcode/SKU labels matched; ${skippedCount} unmatched PDF(s) auto-skipped; ${pageCount} A4 page(s) tayyar hain.`, 'success');
             } catch (error) {
                 clearPreview();
                 setStatus(error.message, 'error');
