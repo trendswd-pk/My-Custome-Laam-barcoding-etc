@@ -5,6 +5,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>A4 Barcode Sticker Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous">
     <style>
         :root {
             --page-width: 202mm;
@@ -29,7 +32,7 @@
             position: sticky;
             top: 0;
             z-index: 5;
-            padding: 0 22px;
+            padding: 10px 22px;
             background: #fff;
             border-bottom: 1px solid #d5dbe5;
             box-shadow: 0 2px 8px #17203312;
@@ -40,26 +43,16 @@
             margin: 0 auto;
         }
 
-        .generator-menu {
-            border-radius: 0 0 10px 10px;
-        }
-
-        .menu-trigger {
+        .toolbar {
             display: flex;
-            min-height: 76px;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
-            cursor: pointer;
-            list-style: none;
-        }
-
-        .menu-trigger::-webkit-details-marker {
-            display: none;
+            gap: 16px;
         }
 
         .menu-brand {
             display: flex;
+            flex: 1 1 auto;
             min-width: 0;
             align-items: center;
             gap: 13px;
@@ -91,61 +84,86 @@
             color: #172033;
             font-size: 19px;
             font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .menu-toggle {
-            display: inline-flex;
-            flex: 0 0 auto;
-            align-items: center;
-            gap: 10px;
-            padding: 9px 12px;
-            border: 1px solid #d5dbe5;
-            border-radius: 7px;
-            color: #234264;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .menu-chevron {
-            width: 9px;
-            height: 9px;
-            border-right: 2px solid currentColor;
-            border-bottom: 2px solid currentColor;
-            transform: rotate(45deg) translateY(-2px);
-            transition: transform .18s ease;
-        }
-
-        .generator-menu[open] .menu-chevron {
-            transform: rotate(225deg) translateY(-1px);
-        }
-
-        .menu-panel {
-            padding: 0 0 16px;
-            border-top: 1px solid #e6eaf0;
-        }
-
-        .product-nav {
+        .toolbar-actions {
             display: flex;
-            flex-wrap: wrap;
+            flex: 0 0 auto;
             gap: 8px;
-            padding: 12px 0;
+        }
+
+        .toolbar-button {
+            display: grid;
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+            place-items: center;
+            padding: 0;
+            border: 1px solid #d5dbe5;
+            border-radius: 8px;
+            background: #fff;
+            color: #1457a6;
+        }
+
+        .toolbar-button:hover:not(:disabled),
+        .toolbar-button:focus-visible:not(:disabled) {
+            background: #edf5ff;
+        }
+
+        .toolbar-button svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .settings-dialog[open] {
+            position: fixed;
+            inset: 0 0 0 auto;
+            display: flex;
+            width: min(440px, 100vw);
+            height: 100vh;
+            max-height: 100vh;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+            margin: 0;
+            padding: 20px;
+            border: 0;
+            background: #fff;
+            color: #172033;
+            box-shadow: -8px 0 28px #17203330;
+        }
+
+        .settings-dialog::backdrop {
+            background: #17203370;
+        }
+
+        .settings-dialog-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 12px;
             border-bottom: 1px solid #e6eaf0;
         }
 
-        .product-nav a {
-            padding: 8px 11px;
-            border: 1px solid #d5dbe5;
-            border-radius: 6px;
-            color: #234264;
-            font-size: 13px;
-            font-weight: 700;
-            text-decoration: none;
+        .settings-dialog-heading h2 {
+            margin: 0;
+            font-size: 18px;
         }
 
-        .product-nav a[aria-current="page"] {
-            border-color: #1457a6;
-            background: #edf5ff;
-            color: #1457a6;
+        .settings-dialog .dialog-close {
+            width: 36px;
+            height: 36px;
+            min-height: 36px;
+            padding: 0;
+            border: 1px solid #d5dbe5;
+            border-radius: 7px;
+            background: #fff;
+            color: #374151;
+            font-size: 22px;
         }
 
         .intro,
@@ -155,22 +173,6 @@
             color: #4b5563;
             font-size: 14px;
             line-height: 1.5;
-        }
-
-        .upload-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 12px 18px;
-            align-items: end;
-        }
-
-        .upload-grid label,
-        .mapping label {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            font-size: 13px;
-            font-weight: 700;
         }
 
         input[type="file"],
@@ -196,14 +198,33 @@
 
         .mapping {
             display: flex;
-            flex-wrap: wrap;
-            gap: 12px 18px;
-            align-items: end;
-            margin-top: 14px;
+            flex-direction: column;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #e6eaf0;
         }
 
         .mapping[hidden] {
             display: none;
+        }
+
+        .mapping label {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(140px, 1fr);
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .mapping select {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .mapping button {
+            width: 100%;
+            min-height: 42px;
         }
 
         button {
@@ -245,7 +266,6 @@
 
         .menu-status {
             display: block;
-            max-width: 760px;
             min-height: 0;
             margin: 0;
             font-size: 13px;
@@ -253,23 +273,18 @@
             line-height: 1.4;
         }
 
-        .menu-trigger:focus-visible {
-            outline: 2px solid #2784d8;
-            outline-offset: -2px;
-        }
-
         @media (max-width: 560px) {
             .controls {
                 padding: 0 14px;
             }
 
-            .menu-trigger {
-                min-height: 70px;
-                gap: 10px;
+            .toolbar {
+                min-height: 68px;
+                gap: 8px;
             }
 
             .menu-brand {
-                gap: 9px;
+                gap: 8px;
             }
 
             .brand-icon {
@@ -286,13 +301,19 @@
                 font-size: 12px;
             }
 
-            .menu-toggle {
-                gap: 0;
-                padding: 9px;
+            .toolbar-actions {
+                gap: 4px;
             }
 
-            .menu-toggle-label {
-                display: none;
+            .toolbar-button {
+                width: 34px;
+                height: 34px;
+                flex-basis: 34px;
+            }
+
+            .toolbar-button svg {
+                width: 19px;
+                height: 19px;
             }
         }
 
@@ -396,7 +417,9 @@
                 background: #fff;
             }
 
+            .navbar,
             .controls,
+            .settings-dialog,
             .empty-state {
                 display: none !important;
             }
@@ -424,62 +447,106 @@
 </head>
 
 <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="../index.html">Barcode Tools</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#barcodeNavbar"
+                aria-controls="barcodeNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="barcodeNavbar">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./a4-barcode-sku-generator.html" aria-current="page">A4 Barcode Sticker Generator</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../Custome%20Barcode%20HTML/custom-barcodes-upload-print.html">Custom Barcode Labels</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
     <header class="controls">
         <div class="controls-inner">
-            <details class="generator-menu">
-                <summary class="menu-trigger">
-                    <span class="menu-brand">
-                        <span class="brand-icon" aria-hidden="true">A4</span>
-                        <span class="brand-copy">
-                            <span class="app-title" role="heading" aria-level="1">A4 Barcode Sticker Generator</span>
-                            <span class="status menu-status" id="status" role="status" aria-live="polite">PDF folder aur Excel file upload karein.</span>
-                        </span>
+            <div class="toolbar">
+                <div class="menu-brand">
+                    <span class="brand-icon" aria-hidden="true">A4</span>
+                    <span class="brand-copy">
+                        <span class="app-title" role="heading" aria-level="1">A4 Barcode Sticker Generator</span>
+                        <span class="status menu-status" id="status" role="status" aria-live="polite">PDF folder aur Excel file upload karein.</span>
                     </span>
-                    <span class="menu-toggle">
-                        <span class="menu-toggle-label">Generator menu</span>
-                        <span class="menu-chevron" aria-hidden="true"></span>
-                    </span>
-                </summary>
-                <div class="menu-panel">
-                    <nav class="product-nav" aria-label="Barcode tools">
-                        <a href="../index.html">All tools</a>
-                        <a href="./a4-barcode-sku-generator.html" aria-current="page">A4 Barcode Sticker Generator</a>
-                        <a href="../Custome%20Barcode%20HTML/custom-barcodes-upload-print.html">Custom Barcode Labels</a>
-                    </nav>
-                    <p class="intro">Apne barcode sticker PDFs wala folder aur barcode-to-SKU Excel upload karein. Har PDF ka
-                        barcode Excel se match hoga aur matched SKU label ke bottom par lagega.</p>
-
-                    <div class="upload-grid">
-                        <label>Select the “barcodes Stickers” folder
-                            <input id="pdfFolder" type="file" accept=".pdf,application/pdf" webkitdirectory directory
-                                multiple>
-                        </label>
-                        <label>Upload SKU / Barcode Excel
-                            <input id="excelFile" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
-                        </label>
-                    </div>
-
-                    <div class="mapping" id="mapping" hidden>
-                        <label>Excel Barcode column
-                            <select id="barcodeColumn"></select>
-                        </label>
-                        <label>Excel SKU column
-                            <select id="skuColumn"></select>
-                        </label>
-                        <button type="button" id="generateButton">Match and build A4 sheets</button>
-                        <button type="button" id="printButton" disabled>Print / Save as PDF</button>
-                    </div>
-
-                    <p class="instructions">Excel ki pehli sheet mein column headings <strong>Barcode</strong> aur
-                        <strong>SKU</strong> rakhein. Folder chooser mein <strong>A4 PDF File Genrator/barcodes
-                        Stickers</strong> select karein. Sirf Excel se matching barcode PDFs A4 sheet mein aayengi;
-                        baqi PDFs auto-skip hongi. Layout A4 portrait, 3 columns × 4 labels (12 per page) hai.
-                        Print karte waqt Scale 100% aur browser headers/footers off rakhein; PDF banane ke liye printer
-                        mein “Save as PDF” choose karein. Files sirf isi browser mein process hoti hain.</p>
                 </div>
-            </details>
+                <div class="toolbar-actions">
+                    <button class="toolbar-button" id="printButton" type="button" aria-label="Print / Save as PDF"
+                        title="Print / Save as PDF" aria-controls="printArea" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 9V3h12v6"></path>
+                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                            <path d="M6 14h12v7H6z"></path>
+                            <path d="M18 12h.01"></path>
+                        </svg>
+                    </button>
+                    <button class="toolbar-button" id="pdfFolderButton" type="button"
+                        aria-label="Select barcode sticker PDF folder" title="Select barcode sticker PDF folder"
+                        aria-controls="pdfFolder">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        </svg>
+                    </button>
+                    <button class="toolbar-button" id="excelUploadButton" type="button"
+                        aria-label="Upload SKU and Barcode Excel file" title="Upload SKU and Barcode Excel file"
+                        aria-controls="excelFile">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <path d="M14 2v6h6"></path>
+                            <path d="m9 13 6 6"></path>
+                            <path d="m15 13-6 6"></path>
+                        </svg>
+                    </button>
+                    <button class="toolbar-button" id="settingsToggle" type="button" aria-label="Open settings"
+                        title="Open settings" aria-haspopup="dialog" aria-expanded="false"
+                        aria-controls="settingsPanel">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"></path>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.7 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.7h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.08 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.3 9h0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1.08Z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
         </div>
     </header>
+    <input id="pdfFolder" type="file" accept=".pdf,application/pdf" webkitdirectory directory multiple hidden>
+    <input id="excelFile" type="file"
+        accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
+        hidden>
+
+    <dialog class="settings-dialog" id="settingsPanel" aria-labelledby="settingsPanelTitle">
+        <div class="settings-dialog-heading">
+            <h2 id="settingsPanelTitle">A4 generator settings</h2>
+            <button class="dialog-close" id="settingsClose" type="button" aria-label="Close settings">&times;</button>
+        </div>
+        <p class="intro">Sticker PDF folder aur barcode-to-SKU Excel file toolbar ke upload buttons se choose karein.
+            Excel load hone ke baad columns map karke A4 sheets banayein.</p>
+        <div class="mapping" id="mapping" hidden>
+            <label>Excel Barcode column
+                <select id="barcodeColumn"></select>
+            </label>
+            <label>Excel SKU column
+                <select id="skuColumn"></select>
+            </label>
+            <button type="button" id="generateButton">Match and build A4 sheets</button>
+        </div>
+        <p class="instructions">Excel ki pehli sheet mein column headings <strong>Barcode</strong> aur
+            <strong>SKU</strong> rakhein. Folder chooser mein <strong>A4 PDF File Genrator/barcodes
+            Stickers</strong> select karein. Sirf Excel se matching barcode PDFs A4 sheet mein aayengi;
+            baqi PDFs auto-skip hongi. Layout A4 portrait, 3 columns × 4 labels (12 per page) hai.
+            Print karte waqt Scale 100% aur browser headers/footers off rakhein; PDF banane ke liye printer
+            mein “Save as PDF” choose karein. Files sirf isi browser mein process hoti hain.</p>
+    </dialog>
 
     <main class="print-area" id="printArea">
         <div class="empty-state" id="emptyState">PDF folder aur Excel upload karne ke baad
@@ -501,10 +568,15 @@
         };
         const pdfFolder = document.getElementById('pdfFolder');
         const excelFile = document.getElementById('excelFile');
+        const pdfFolderButton = document.getElementById('pdfFolderButton');
+        const excelUploadButton = document.getElementById('excelUploadButton');
         const barcodeColumn = document.getElementById('barcodeColumn');
         const skuColumn = document.getElementById('skuColumn');
         const mapping = document.getElementById('mapping');
         const status = document.getElementById('status');
+        const settingsPanel = document.getElementById('settingsPanel');
+        const settingsToggle = document.getElementById('settingsToggle');
+        const settingsClose = document.getElementById('settingsClose');
         const printArea = document.getElementById('printArea');
         const emptyState = document.getElementById('emptyState');
         const generateButton = document.getElementById('generateButton');
@@ -517,6 +589,11 @@
         function setStatus(message, stateName = '') {
             status.textContent = message;
             status.dataset.state = stateName;
+        }
+
+        function openSettings() {
+            settingsPanel.showModal();
+            settingsToggle.setAttribute('aria-expanded', 'true');
         }
 
         function clearPreview() {
@@ -755,7 +832,7 @@
             if (!file) return;
             try {
                 await readExcel(file);
-                setStatus(`${file.name} load hui. Barcode aur SKU columns verify karke sheets banayein.`, '');
+                setStatus(`${file.name} load hui. Settings khol kar Barcode aur SKU columns verify karein.`, '');
             } catch (error) {
                 state.excelHeaders = [];
                 state.excelRows = [];
@@ -764,11 +841,23 @@
             }
         });
 
+        pdfFolderButton.addEventListener('click', () => pdfFolder.click());
+        excelUploadButton.addEventListener('click', () => excelFile.click());
+        settingsToggle.addEventListener('click', openSettings);
+        settingsClose.addEventListener('click', () => settingsPanel.close());
+        settingsPanel.addEventListener('close', () => {
+            settingsToggle.setAttribute('aria-expanded', 'false');
+            settingsToggle.focus();
+        });
+
         generateButton.addEventListener('click', buildSheets);
         printButton.addEventListener('click', () => {
             if (state.readyToPrint) window.print();
         });
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"></script>
 </body>
 
 </html>

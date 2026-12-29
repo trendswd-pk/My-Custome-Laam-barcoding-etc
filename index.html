@@ -6,10 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Browser-based tools for generating custom barcode labels and A4 barcode sticker sheets.">
     <title>Barcode Tools</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous">
     <style>
         :root {
             color-scheme: light;
-            font-family: Arial, Helvetica, sans-serif;
             color: #172033;
             background: #f3f6fa;
         }
@@ -20,54 +22,9 @@
 
         body {
             margin: 0;
-        }
-
-        .site-header {
-            padding: 0 24px;
-            background: #fff;
-            border-bottom: 1px solid #d5dbe5;
-        }
-
-        .site-header-inner {
-            max-width: 1120px;
-            margin: 0 auto;
-        }
-
-        .site-menu {
-            padding: 12px 0;
-        }
-
-        .site-menu summary {
-            display: flex;
-            min-height: 42px;
-            align-items: center;
-            justify-content: space-between;
-            cursor: pointer;
-            font-size: 18px;
-            font-weight: 700;
-            list-style: none;
-        }
-
-        .site-menu summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .site-menu summary::after {
-            content: "+";
-            color: #1457a6;
-            font-size: 20px;
-        }
-
-        .site-menu[open] summary::after {
-            content: "-";
-        }
-
-        .product-nav {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding: 12px 0 4px;
-            border-top: 1px solid #e6eaf0;
+            color: #172033;
+            background: #f3f6fa;
+            font-family: Arial, Helvetica, sans-serif;
         }
 
         .product-nav a {
@@ -159,10 +116,6 @@
         }
 
         @media (max-width: 560px) {
-            .site-header {
-                padding: 0 16px;
-            }
-
             main {
                 margin-top: 32px;
             }
@@ -176,17 +129,25 @@
 </head>
 
 <body>
-    <header class="site-header">
-        <div class="site-header-inner">
-            <details class="site-menu">
-                <summary>Barcode Tools</summary>
-                <nav class="product-nav" aria-label="Barcode tools">
-                    <a href="./A4%20PDF%20File%20Genrator/a4-barcode-sku-generator.html">A4 Barcode Sticker Generator</a>
-                    <a href="./Custome%20Barcode%20HTML/custom-barcodes-upload-print.html">Custom Barcode Labels</a>
-                </nav>
-            </details>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="./index.html" aria-current="page">Barcode Tools</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#barcodeNavbar"
+                aria-controls="barcodeNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="barcodeNavbar">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="./A4%20PDF%20File%20Genrator/a4-barcode-sku-generator.html">A4 Barcode Sticker Generator</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="./Custome%20Barcode%20HTML/custom-barcodes-upload-print.html">Custom Barcode Labels</a>
+                    </li>
+                </ul>
+            </div>
         </div>
-    </header>
+    </nav>
 
     <main>
         <section class="hero">
@@ -210,6 +171,9 @@
 
         <p class="privacy-note">Files are processed in your browser and are not uploaded to a server.</p>
     </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+        crossorigin="anonymous"></script>
 </body>
 
 </html>
