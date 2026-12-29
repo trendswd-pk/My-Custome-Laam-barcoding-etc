@@ -310,11 +310,13 @@
 
         .sku {
             width: 100%;
+            min-width: 0;
             text-align: center;
             font-size: var(--sku-font-size);
             font-weight: 800;
             line-height: 1.2;
-            word-break: break-all;
+            overflow-wrap: anywhere;
+            word-break: normal;
         }
 
         .bars {
